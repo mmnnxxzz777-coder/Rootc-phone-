@@ -1,0 +1,76 @@
+import zipfile
+
+INDEX_HTML = r"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هاتف روتس</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+body{background:#090909;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px}
+.phone{width:356px;height:730px;background:#0d0f14;border:5px solid #3c404a;border-radius:48px;padding:11px;overflow:hidden;box-shadow:0 24px 65px rgba(0,0,0,.85);position:relative}
+.screen{height:100%;border-radius:38px;overflow:hidden;background:linear-gradient(135deg,#172554,#6d28d9,#db2777);position:relative;display:flex;flex-direction:column}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;font-weight:600}
+.view{display:none;flex:1;padding:14px 16px 34px;overflow:auto;flex-direction:column;gap:10px}
+.view.active{display:flex}
+.clock{text-align:center;margin:18px 0 4px;font-size:52px;font-weight:300}
+.card{background:rgba(24,32,44,.92);border:1px solid rgba(255,255,255,.09);padding:12px;border-radius:14px;display:flex;flex-direction:column;gap:6px}
+.btn{background:#1687ff;color:#fff;border:0;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#1b222e;color:#fff;font-size:12px}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:116px;height:5px;border-radius:10px;background:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen" id="screen">
+    <div class="status"><span id="time">12:00</span><span>5G ▰ 100%</span></div>
+    <div class="view active" id="home">
+      <div class="clock" id="clock">12:00</div>
+      <div class="card">
+        <b>هاتف روتس</b>
+        <span class="small" style="font-size:12px;color:#cbd5e1">ضع الكود الكامل لـ هاتف روتس داخل هذا الملف أو استبدل INDEX_HTML في سكربت التجهيز.</span>
+      </div>
+      <div class="card">
+        <b>ملاحظة المزامنة</b>
+        <span style="font-size:12px;color:#cbd5e1">التخزين الحالي محلي عبر localStorage وIndexedDB، ويمكن تصدير/استيراد JSON لنقل الحساب.</span>
+      </div>
+    </div>
+    <div class="homebar" onclick="location.reload()"></div>
+  </div>
+</div>
+<script>
+function tick(){
+  const n = new Date();
+  document.getElementById("time").textContent = n.toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit",hour12:false});
+  document.getElementById("clock").textContent = document.getElementById("time").textContent;
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
+"""
+
+README_MD = """# هاتف روتس - دليل النشر
+
+1. فك الضغط عن الملف المضغوط ستجد `index.html`.
+2. للنشر المجاني:
+   - **GitHub Pages**: ارفع `index.html` إلى مستودع جديد ثم فعّل Pages من Settings.
+   - **Netlify Drop**: اسحب مجلد الملف إلى Netlify Drop.
+   - **Cloudflare Pages**: ارفع الملف عبر لوحة Cloudflare Pages.
+
+ملاحظة: التخزين الحالي محلي (`localStorage` و `IndexedDB`). لمشاركة الحسابات والبلاغات بين أجهزة مختلفة أونلاين يلزم ربط قاعدة بيانات خارجية.
+"""
+
+def build_zip(out_name="roots-phone-publish-v2.zip"):
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(INDEX_HTML)
+    with open("README.md", "w", encoding="utf-8") as f:
+        f.write(README_MD)
+    with zipfile.ZipFile(out_name, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.write("index.html")
+        zf.write("README.md")
+    print(f"تم إنشاء {out_name}")
+
+if __name__ == "__main__":
+    build_zip()
